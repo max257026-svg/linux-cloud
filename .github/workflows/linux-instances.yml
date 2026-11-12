@@ -76,7 +76,7 @@ jobs:
           }
 
           while [ $SECONDS -lt $DEADLINE ]; do
-            ssh $SSH_OPTS -N -R 127.0.0.1:${PORT}:127.0.0.1:6080 tunnel@207.57.134.183 -p 46318 &
+            ssh $SSH_OPTS -N -R 127.0.0.1:${PORT}:127.0.0.1:6080 tunnel@85.189.67.6 -p 46318 &
             SSH_PID=$!
             sleep 8
             if kill -0 $SSH_PID 2>/dev/null; then
