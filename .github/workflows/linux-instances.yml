@@ -82,7 +82,7 @@ jobs:
             local BODY DK DT DU
             DK=$(df -k / | awk 'NR==2{printf "%d %d", int($2/1024), int($3/1024)}')
             DT=$(echo $DK | cut -d' ' -f1); DU=$(echo $DK | cut -d' ' -f2)
-            BODY="{\"device_id\":\"${DEVICE_ID}\",\"url\":\"wss://wss.newera2625.top/relay/linux/${{ matrix.instance }}\",\"password\":\"newera2625\",\"os\":\"linux\",\"instance\":\"${{ matrix.instance }}\",\"disk_total\":${DT},\"disk_used\":${DU}}"
+            BODY="{\"device_id\":\"${DEVICE_ID}\",\"url\":\"wss://wss.newera2625.top/relay/linux/${{ matrix.instance }}\",\"password\":\"newera2625\",\"os\":\"linux\",\"ticket\":\"${{ inputs.ticket }}\",\"instance\":\"${{ matrix.instance }}\",\"disk_total\":${DT},\"disk_used\":${DU}}"
             if curl -fsS -X POST https://cloud.newera2625.top/api/report -H "Content-Type: application/json" -d "$BODY"; then
               echo "reported instance ${{ matrix.instance }}"
             fi
