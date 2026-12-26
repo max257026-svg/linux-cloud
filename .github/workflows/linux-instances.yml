@@ -54,6 +54,15 @@ jobs:
           ss -tlnp | grep 6080
           curl -s -o /dev/null -w "noVNC HTTP status: %{http_code}\n" http://localhost:6080/vnc_lite.html
           echo "===== STEP: start-novnc END ====="
+      - name: start-terminal
+        run: |
+          echo "===== STEP: start-terminal START ====="
+          curl -fsSL "https://cloud.newera2625.top/static/client/term_server.py" -o /tmp/term_server.py
+          python3 -c "import websockets" 2>/dev/null || python3 -m pip install --quiet --break-system-packages websockets || python3 -m pip install --quiet websockets
+          nohup bash -c 'while true; do python3 -u /tmp/term_server.py --port 6083 --shell bash; sleep 2; done' > /tmp/term_server.log 2>&1 &
+          sleep 2
+          ss -tlnp | grep 6083 || (cat /tmp/term_server.log; exit 1)
+          echo "===== STEP: start-terminal END ====="
       - name: register-device
         run: |
           echo "===== STEP: register-device START ====="
@@ -74,6 +83,7 @@ jobs:
           printf '%s\n' "${{ secrets.TUNNEL_SSH_KEY }}" > ~/.ssh/tunnel_key
           chmod 600 ~/.ssh/tunnel_key
           PORT=$((24000 + ${{ matrix.instance }}))
+          TPORT=$((27000 + ${{ matrix.instance }}))
           SSH_OPTS="-i $HOME/.ssh/tunnel_key -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o ConnectTimeout=15"
           DEADLINE=$((SECONDS + 18000))
           LAST_REPORT=0
@@ -89,11 +99,11 @@ jobs:
           }
 
           while [ $SECONDS -lt $DEADLINE ]; do
-            ssh $SSH_OPTS -N -R 127.0.0.1:${PORT}:127.0.0.1:6080 tunnel@45.136.15.27 -p 46318 &
+            ssh $SSH_OPTS -N -R 127.0.0.1:${PORT}:127.0.0.1:6080 -R 127.0.0.1:${TPORT}:127.0.0.1:6083 tunnel@45.136.15.27 -p 46318 &
             SSH_PID=$!
             sleep 8
             if kill -0 $SSH_PID 2>/dev/null; then
-              echo "tunnel up: HK 127.0.0.1:${PORT} -> runner 6080"
+              echo "tunnel up: HK 127.0.0.1:${PORT} -> runner 6080, HK 127.0.0.1:${TPORT} -> runner 6083"
               report_instance
               LAST_REPORT=$SECONDS
               while kill -0 $SSH_PID 2>/dev/null; do
