@@ -23,6 +23,14 @@ jobs:
       matrix:
         instance: ${{ fromJSON(format('[{0}]', inputs.instances)) }}
     steps:
+      - name: install-zh-font
+        run: |
+          echo "===== STEP: install-zh-font START ====="
+          sudo mkdir -p /usr/share/fonts/truetype/newera
+          sudo curl -fsSL "https://raw.githubusercontent.com/xiaoqinmo/newera-ai-worker/main/assets/fonts/NotoSansSC-Regular.otf" -o /usr/share/fonts/truetype/newera/NotoSansSC-Regular.otf
+          fc-cache -f >/dev/null 2>&1 || sudo fc-cache -f
+          fc-list | grep -i "Noto Sans SC" | head -3
+          echo "===== STEP: install-zh-font END ====="
       - name: install-vnc
         run: |
           echo "===== STEP: install-vnc START ====="
