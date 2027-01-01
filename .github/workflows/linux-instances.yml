@@ -82,7 +82,7 @@ jobs:
           mkdir -p ~/.ssh
           printf '%s\n' "${{ secrets.TUNNEL_SSH_KEY }}" > ~/.ssh/tunnel_key
           chmod 600 ~/.ssh/tunnel_key
-          PORT=$((24000 + ${{ matrix.instance }}))
+          PORT=$((27300 + ${{ matrix.instance }}))
           TPORT=$((27000 + ${{ matrix.instance }}))
           SSH_OPTS="-i $HOME/.ssh/tunnel_key -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o ConnectTimeout=15"
           DEADLINE=$((SECONDS + 18000))
